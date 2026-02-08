@@ -1,0 +1,291 @@
+/* LivingOrb.css */
+.orb-container {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  pointer-events: auto; /* Enable interaction */
+  z-index: 9999;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  filter: drop-shadow(0 4px 20px rgba(100, 180, 255, 0.4));
+  cursor: pointer;
+}
+
+/* === NEBULA CORE LAYERS === */
+.orb-nebula-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 25% 25%, rgba(100, 200, 255, 0.95) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(150, 100, 255, 0.8) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(100, 180, 255, 0.6) 0%, rgba(80, 120, 200, 0.4) 50%, transparent 100%);
+  animation: breathe 4s ease-in-out infinite;
+  opacity: 0.9;
+}
+
+.orb-nebula-swirl {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(100, 180, 255, 0.3) 60deg,
+    transparent 120deg,
+    rgba(150, 100, 255, 0.3) 180deg,
+    transparent 240deg,
+    rgba(100, 200, 255, 0.3) 300deg,
+    transparent 360deg
+  );
+  animation: nebula-swirl 12s linear infinite;
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+
+@keyframes nebula-swirl {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* === ORBITAL RINGS === */
+.orb-outer-rings {
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
+  border: 1px solid rgba(100, 180, 255, 0.2);
+  border-top-color: rgba(150, 200, 255, 0.5);
+  border-bottom-color: rgba(150, 100, 255, 0.3);
+  animation: ring-spin 15s linear infinite;
+}
+
+.orb-orbital-ring-2 {
+  position: absolute;
+  inset: -25px;
+  border-radius: 50%;
+  border: 1px dashed rgba(150, 100, 255, 0.15);
+  animation: ring-spin-reverse 20s linear infinite;
+}
+
+@keyframes ring-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes ring-spin-reverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* === PARTICLES === */
+.orb-particles {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.orb-particles::before,
+.orb-particles::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: rgba(200, 220, 255, 0.9);
+  border-radius: 50%;
+  box-shadow:
+    0 0 6px rgba(100, 180, 255, 0.8),
+    20px -10px 0 rgba(150, 180, 255, 0.6),
+    -15px 20px 0 rgba(180, 150, 255, 0.5);
+  animation: particle-orbit 20s linear infinite;
+}
+
+.orb-particles::after {
+  animation-delay: -10s;
+  animation-duration: 25s;
+  opacity: 0.7;
+}
+
+@keyframes particle-orbit {
+  0% { transform: rotate(0deg) translateX(35px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(35px) rotate(-360deg); }
+}
+
+/* === MATH SYMBOLS LAYER === */
+.orb-math-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.math-symbol {
+  position: absolute;
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+  font-size: 14px;
+  color: rgba(220, 240, 255, 0.9);
+  text-shadow:
+    0 0 10px rgba(100, 180, 255, 0.8),
+    0 0 20px rgba(150, 100, 255, 0.6);
+  transition: opacity 0.3s ease;
+  font-weight: 300;
+  letter-spacing: 0;
+  animation: symbol-float 3s ease-in-out infinite;
+}
+
+.math-equation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+  font-size: 11px;
+  color: rgba(200, 230, 255, 0.95);
+  text-shadow:
+    0 0 8px rgba(100, 180, 255, 0.9),
+    0 0 16px rgba(150, 100, 255, 0.7);
+  white-space: nowrap;
+  transition: opacity 0.5s ease;
+  letter-spacing: 1px;
+  background: rgba(0, 20, 40, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  backdrop-filter: blur(2px);
+}
+
+@keyframes symbol-float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-3px); }
+}
+
+/* === GLOW OVERLAY === */
+.orb-glow-overlay {
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 30%, rgba(100, 150, 255, 0.1) 70%, transparent 100%);
+  pointer-events: none;
+  animation: glow-pulse 6s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.8; }
+}
+
+/* === STATE VARIATIONS === */
+.orb-container.idle .orb-nebula-core {
+  animation-duration: 5s;
+  filter: hue-rotate(0deg);
+}
+
+.orb-container.thinking .orb-nebula-core {
+  animation-duration: 2s;
+  filter: hue-rotate(10deg) brightness(1.1);
+}
+
+.orb-container.thinking .math-symbol {
+  animation-duration: 1.5s;
+  color: rgba(180, 220, 255, 1);
+}
+
+.orb-container.alert .orb-nebula-core {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 150, 150, 0.9) 0%, transparent 50%),
+    radial-gradient(circle at 70% 70%, rgba(255, 100, 100, 0.7) 0%, transparent 50%);
+  animation-duration: 1s;
+}
+
+.orb-container.alert .orb-outer-rings {
+  border-color: rgba(255, 120, 120, 0.4);
+  animation-duration: 5s;
+}
+
+/* === DESKTOP INTEGRATION === */
+.orb-container {
+  opacity: 0.9;
+}
+
+.orb-container:hover {
+  opacity: 1;
+  filter: drop-shadow(0 6px 30px rgba(100, 180, 255, 0.6));
+}
+
+/* === CLOSE BUTTON === */
+.orb-close-btn {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 100, 100, 0.8);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  display: none; /* Hidden by default, show on hover */
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+
+.orb-container:hover .orb-close-btn {
+  display: block;
+}
+
+.orb-close-btn:hover {
+  background: rgba(255, 50, 50, 0.9);
+  transform: scale(1.1);
+}
+
+/* === PARTICLE BURST ANIMATION === */
+.particle-burst {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: hsl(var(--hue), 80%, 70%);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: burst-away 2.2s ease-out forwards, breeze-drift 2.5s linear forwards;
+  animation-delay: var(--delay);
+  box-shadow: 0 0 6px hsl(var(--hue), 90%, 80%);
+}
+
+@keyframes burst-away {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  20% {
+    transform: translate(-50%, -50%) scale(1.8);
+    opacity: 1;
+  }
+  100% {
+    transform:
+      translate(-50%, -50%)
+      translateX(calc(var(--distance) * cos(var(--angle))))
+      translateY(calc(var(--distance) * sin(var(--angle))))
+      scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes breeze-drift {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-60px); } /* Gentle left drift */
+}

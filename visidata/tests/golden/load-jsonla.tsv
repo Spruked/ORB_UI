@@ -1,0 +1,4 @@
+name	width	type	fmtstr	value	aggregators	sortorder
+Name	16			Daniel		
+Number	8	int		1		
+Exile	7	bool		True		

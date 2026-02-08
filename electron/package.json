@@ -1,0 +1,42 @@
+{
+  "name": "orb-ui",
+  "version": "1.0.0",
+  "description": "SF-ORB Desktop Operator Interface",
+  "main": "main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --publish=never"
+  },
+  "dependencies": {
+    "electron": "^28.0.0",
+    "python-shell": "^5.0.0",
+    "windows-shortcuts": "^0.1.6"
+  },
+  "build": {
+    "appId": "com.spruked.orb-ui",
+    "productName": "ORB-UI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "../SF-ORB/**/*",
+      "../Epistemic_Gravity_Field/**/*",
+      "../Adaptive_Cochlear_Processor_1.0/**/*",
+      "../ORB-Swarm_Extention/**/*",
+      "../visidata/**/*",
+      "!../SF-ORB/tests/**/*",
+      "!../**/node_modules/**/*",
+      "!../**/.git/**/*"
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

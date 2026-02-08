@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ws://localhost:9876 ws://localhost:8000;"
+  />
+  <title>ORB-UI - Simple</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    .orb-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 1000;
+    }
+
+    .orb-core {
+      width: 60px;
+      height: 60px;
+      background: radial-gradient(circle, #4A90E2, #1a1a2e);
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 0 30px #4A90E2, inset 0 0 20px rgba(74, 144, 226, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .orb-aura {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(74, 144, 226, 0.3), transparent);
+      animation: orb-pulse 2s infinite;
+    }
+
+    @keyframes orb-pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+      50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+    }
+
+    .orb-core:hover {
+      box-shadow: 0 0 40px #4A90E2, inset 0 0 25px rgba(74, 144, 226, 0.7);
+      transform: scale(1.1);
+    }
+
+    .status {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      color: #4A90E2;
+      font-size: 14px;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #4A90E2;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      color: #4A90E2;
+      font-size: 12px;
+    }
+
+    button {
+      background: rgba(74, 144, 226, 0.2);
+      border: 1px solid #4A90E2;
+      color: #4A90E2;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: rgba(74, 144, 226, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="status">
+    <div>🎯 ORB-UI Status: <span id="status">Connecting...</span></div>
+    <div>🔗 Backend: <span id="backend">Checking...</span></div>
+  </div>
+
+  <div class="orb-container" id="orb">
+    <div class="orb-aura"></div>
+    <div class="orb-core" id="orb-core"></div>
+  </div>
+
+  <div class="controls">
+    <button onclick="testConnection()">Test Connection</button>
+    <button onclick="simulateActivity()">Simulate Activity</button>
+    <button onclick="resetOrb()">Reset Position</button>
+  </div>
+
+  <script>
+    let orbPosition = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let targetPosition = { ...orbPosition };
+    let isMoving = false;
+    let ws = null;
+    let activityLevel = 0.5;
+
+    // Initialize orb position
+    const orb = document.getElementById('orb');
+    updateOrbPosition();
+
+    // Connect to backend
+    connectToBackend();
+
+    function connectToBackend() {
+      try {
+        ws = new WebSocket('ws://localhost:8000/ws/orb/ORB_UNIT_01');
+        
+        ws.onopen = function() {
+          document.getElementById('status').textContent = 'Connected ✅';
+          document.getElementById('backend').textContent = 'Online ✅';
+          console.log('Connected to ORB backend');
+        };
+        
+        ws.onmessage = function(event) {
+          const data = JSON.parse(event.data);
+          handleMessage(data);
+        };
+        
+        ws.onclose = function() {
+          document.getElementById('status').textContent = 'Disconnected ❌';
+          document.getElementById('backend').textContent = 'Offline ❌';
+          setTimeout(connectToBackend, 3000);
+        };
+        
+        ws.onerror = function(error) {
+          document.getElementById('status').textContent = 'Error ❌';
+          document.getElementById('backend').textContent = 'Connection Failed ❌';
+        };
+      } catch (e) {
+        document.getElementById('status').textContent = 'No Backend ⚠️';
+        document.getElementById('backend').textContent = 'Browser Mode Only';
+      }
+    }
+
+    function handleMessage(data) {
+      if (data.type === 'cognitive_pulse') {
+        // Animate orb based on cognitive activity
+        activityLevel = Math.min(1.0, activityLevel + 0.2);
+        updateOrbAppearance();
+        
+        // Reset activity after a moment
+        setTimeout(() => {
+          activityLevel = Math.max(0.3, activityLevel - 0.1);
+          updateOrbAppearance();
+        }, 2000);
+      }
+    }
+
+    function updateOrbPosition() {
+      orb.style.left = orbPosition.x + 'px';
+      orb.style.top = orbPosition.y + 'px';
+    }
+
+    function updateOrbAppearance() {
+      const core = document.getElementById('orb-core');
+      const intensity = Math.max(0.3, activityLevel);
+      core.style.boxShadow = `0 0 ${30 + intensity * 20}px #4A90E2, inset 0 0 ${20 + intensity * 10}px rgba(74, 144, 226, ${0.3 + intensity * 0.4})`;
+    }
+
+    // Mouse avoidance
+    document.addEventListener('mousemove', function(e) {
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+      const dx = mouseX - orbPosition.x;
+      const dy = mouseY - orbPosition.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      
+      if (distance < 200) {
+        // Move away from cursor
+        const angle = Math.atan2(dy, dx);
+        const avoidDistance = 250;
+        targetPosition.x = mouseX + Math.cos(angle) * avoidDistance;
+        targetPosition.y = mouseY + Math.sin(angle) * avoidDistance;
+        
+        // Keep within bounds
+        targetPosition.x = Math.max(100, Math.min(window.innerWidth - 100, targetPosition.x));
+        targetPosition.y = Math.max(100, Math.min(window.innerHeight - 100, targetPosition.y));
+        
+        if (!isMoving) {
+          animateToTarget();
+        }
+      }
+    });
+
+    function animateToTarget() {
+      isMoving = true;
+      
+      function animate() {
+        const dx = targetPosition.x - orbPosition.x;
+        const dy = targetPosition.y - orbPosition.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance > 1) {
+          orbPosition.x += dx * 0.05;
+          orbPosition.y += dy * 0.05;
+          updateOrbPosition();
+          requestAnimationFrame(animate);
+        } else {
+          isMoving = false;
+        }
+      }
+      
+      animate();
+    }
+
+    // Control functions
+    function testConnection() {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'ping', timestamp: Date.now() }));
+        alert('Connection test sent!');
+      } else {
+        alert('No backend connection. Running in browser-only mode.');
+      }
+    }
+
+    function simulateActivity() {
+      activityLevel = 1.0;
+      updateOrbAppearance();
+      setTimeout(() => {
+        activityLevel = 0.5;
+        updateOrbAppearance();
+      }, 3000);
+      alert('Simulating cognitive activity!');
+    }
+
+    function resetOrb() {
+      targetPosition.x = window.innerWidth / 2;
+      targetPosition.y = window.innerHeight / 2;
+      animateToTarget();
+    }
+
+    // Initial status check
+    setTimeout(() => {
+      if (document.getElementById('status').textContent === 'Connecting...') {
+        document.getElementById('status').textContent = 'Browser Mode ✅';
+        document.getElementById('backend').textContent = 'Standalone';
+      }
+    }, 2000);
+  </script>
+</body>
+</html>

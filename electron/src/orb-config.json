@@ -1,0 +1,24 @@
+{
+  "ui": {
+    "displayName": "ORB Sentinel",
+    "size": 200,
+    "accent": "#2dd4ff",
+    "moodColors": {
+      "GUARD": "#2dd4ff",
+      "HABIT": "#34d399",
+      "INTUITION-JUMP": "#facc15"
+    },
+    "useMood": true,
+    "pulseBoost": 1.0
+  },
+  "permissions": {
+    "desktop": false,
+    "browser": false
+  },
+  "plugins": {
+    "endpoints": []
+  },
+  "window": {
+    "keepOnTop": true
+  }
+}

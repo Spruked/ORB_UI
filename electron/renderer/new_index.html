@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>SF-ORB</title>
+  <style>
+    html, body { margin: 0; background: rgba(0,0,0,0.6); overflow: hidden; font-family: system-ui; color: white; }
+    #orb { position: fixed; width: 100px; height: 100px; border-radius: 50%; cursor: pointer; z-index: 1000; background: #4a90e2; box-shadow: 0 0 20px rgba(74,144,226,0.6); left: 50%; top: 50%; transform: translate(-50%, -50%); }
+    #orb.idle { animation: idle 3s infinite; }
+    #orb.listening { animation: listen 1s infinite; }
+    #orb.thinking { animation: think 0.5s infinite; }
+    #orb.speaking { animation: speak 0.3s infinite; }
+    @keyframes idle { 0%,100%{transform:translate(-50%,-50%)scale(1)}50%{transform:translate(-50%,-50%)scale(1.05)} }
+    @keyframes listen { 0%,100%{transform:translate(-50%,-50%)scale(1)}50%{transform:translate(-50%,-50%)scale(1.1)} }
+    @keyframes think { 0%,100%{transform:translate(-50%,-50%)scale(1)}50%{transform:translate(-50%,-50%)scale(0.95)} }
+    @keyframes speak { 0%,100%{transform:translate(-50%,-50%)scale(1)}50%{transform:translate(-50%,-50%)scale(1.15)} }
+    #status { position: fixed; bottom: 20px; right: 20px; font-size: 12px; color: #888; }
+
+    /* Onboarding - Premium Atmosphere */
+    #onboard { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at center, #0a0a1a 0%, #000000 70%); display: flex; justify-content: center; align-items: center; z-index: 10000; overflow: hidden; }
+
+    /* Subtle animated background particles */
+    #onboard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 20% 80%, rgba(74,144,226,0.03) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(155,89,182,0.02) 0%, transparent 50%), radial-gradient(circle at 40% 40%, rgba(46,204,113,0.02) 0%, transparent 50%); animation: particles 20s ease-in-out infinite; }
+    @keyframes particles { 0%,100% { transform: translateY(0px) rotate(0deg); } 33% { transform: translateY(-10px) rotate(120deg); } 66% { transform: translateY(5px) rotate(240deg); } }
+
+    .modal { background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); border-radius: 25px; padding: 50px; max-width: 550px; width: 90%; color: white; box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2); animation: modalAppear 0.5s ease-out; position: relative; z-index: 1; }
+    @keyframes modalAppear { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    .step { display: none; }
+    .step.active { display: block; animation: stepFade 0.3s ease; }
+    @keyframes stepFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    h1, h2 { color: #4a90e2; margin-top: 0; text-align: center; font-weight: 300; }
+    h1 { font-size: 2.5em; margin-bottom: 10px; }
+    h2 { font-size: 2em; margin-bottom: 15px; }
+    p { text-align: center; color: #ccc; margin-bottom: 20px; line-height: 1.6; }
+    input, textarea { width: 100%; padding: 15px; margin: 10px 0; background: linear-gradient(145deg, #0f0f1e, #1a1a2e); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 12px; transition: all 0.3s ease; }
+    input:focus, textarea:focus { outline: none; border-color: #4a90e2; box-shadow: 0 0 0 3px rgba(74,144,226,0.2); }
+    textarea { height: 80px; resize: vertical; }
+    .colors { display: flex; gap: 15px; justify-content: center; margin: 20px 0; }
+    .color { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .color:hover { transform: scale(1.1); }
+    .color.selected { border-color: white; box-shadow: 0 0 0 3px rgba(74,144,226,0.5), 0 4px 12px rgba(0,0,0,0.3); }
+    .sizes { display: flex; gap: 15px; justify-content: center; margin: 20px 0; }
+    .size { padding: 12px 20px; border: 2px solid transparent; cursor: pointer; background: linear-gradient(145deg, #0f0f1e, #1a1a2e); color: white; border-radius: 25px; transition: all 0.3s ease; font-weight: 500; }
+    .size:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .size.selected { border-color: #4a90e2; background: linear-gradient(145deg, #4a90e2, #5ba0f2); box-shadow: 0 4px 12px rgba(74,144,226,0.3); }
+    button { padding: 15px 30px; margin: 5px; border: none; border-radius: 25px; cursor: pointer; font-size: 1em; font-weight: 500; transition: all 0.3s ease; }
+    .btn-primary { background: linear-gradient(145deg, #4a90e2, #5ba0f2); color: white; box-shadow: 0 4px 15px rgba(74,144,226,0.4); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,144,226,0.6); }
+    .btn-secondary { background: transparent; color: #4a90e2; border: 2px solid #4a90e2; }
+    .btn-secondary:hover { background: rgba(74,144,226,0.1); transform: translateY(-2px); }
+
+    /* Corner orb teaser */
+    .corner-orb { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #4a90e2, #1a5490); opacity: 0.6; z-index: 10001; animation: cornerPulse 3s infinite; box-shadow: 0 0 15px rgba(74,144,226,0.4); }
+    .corner-orb.complete { background: radial-gradient(circle at 30% 30%, #2ecc71, #27ae60); box-shadow: 0 0 15px rgba(46,204,113,0.4); }
+    @keyframes cornerPulse { 0%,100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.05); opacity: 0.8; } }
+    @keyframes celebration { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+    /* Subtle confetti effect */
+    .confetti { position: absolute; width: 4px; height: 4px; background: #4a90e2; border-radius: 50%; pointer-events: none; animation: confettiFall 1s ease-out forwards; }
+    .confetti:nth-child(2) { background: #2ecc71; animation-delay: 0.1s; }
+    .confetti:nth-child(3) { background: #f39c12; animation-delay: 0.2s; }
+    .confetti:nth-child(4) { background: #9b59b6; animation-delay: 0.3s; }
+    .confetti:nth-child(5) { background: #e74c3c; animation-delay: 0.4s; }
+    @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100px) rotate(360deg); opacity: 0; } }
+
+    .icon { font-size: 3em; text-align: center; margin-bottom: 20px; }
+    .subtitle { font-size: 1.1em; margin-bottom: 30px; }
+    .footer-links { margin-top: 30px; text-align: center; }
+    .footer-links a { color: #4a90e2; text-decoration: none; font-size: 0.9em; }
+    .footer-links a:hover { text-decoration: underline; }
+    .form-group { margin-bottom: 25px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #ddd; }
+    .radio-group { display: flex; gap: 20px; justify-content: center; }
+    .radio-label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .radio-label input { margin: 0; }
+    .vault-info { background: rgba(74,144,226,0.1); padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4a90e2; }
+    .vault-info code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    .consent-group { margin: 20px 0; }
+    .checkbox-label { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; cursor: pointer; }
+    .checkbox-label input { display: none; }
+    .checkmark { width: 20px; height: 20px; border: 2px solid #4a90e2; border-radius: 4px; position: relative; transition: all 0.3s ease; }
+    .checkbox-label input:checked + .checkmark { background: #4a90e2; border-color: #4a90e2; }
+    .checkbox-label input:checked + .checkmark::after { content: '✓'; position: absolute; top: -2px; left: 2px; color: white; font-size: 14px; }
+    .completion-message { background: rgba(46,204,113,0.1); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2ecc71; }
+    .button-group { display: flex; flex-direction: column; gap: 10px; margin-top: 30px; }
+    .main-buttons { display: flex; justify-content: space-between; }
+    .btn-skip { background: transparent; color: #888; border: 1px solid #555; align-self: center; }
+    .btn-skip:hover { background: rgba(255,255,255,0.05); }
+  </style>
+</head>
+<body>
+  <div id="orb" class="idle"></div>
+  <div id="status">Initializing...</div>
+
+  <div id="onboard">
+    <div class="corner-orb" id="cornerOrb"></div>
+    <div class="modal">
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Setup Progress">
+        <div class="progress" id="progress" style="width: 0%;"></div>
+      </div>
+
+      <!-- Step 0: Welcome -->
+      <div class="step active" data-step="0">
+        <div class="icon">🌟</div>
+        <h1>Welcome to ORB</h1>
+        <p>Your private desktop companion is almost ready.</p>
+        <p class="subtitle">Everything stays on your machine — no cloud, no tracking.</p>
+        <button class="btn-primary" onclick="next()">Get Started</button>
+        <div class="footer-links">
+          <a href="#" onclick="showPrivacy()">Privacy Policy</a> |
+          <a href="#" onclick="showTerms()">Terms of Service</a> |
+          <a href="#" onclick="showManual()">User Guide</a>
+        </div>
+      </div>
+
+      <!-- Step 1: ORB Identity -->
+      <div class="step" data-step="1">
+        <div class="icon">🤖</div>
+        <h2>Give your ORB a name & personality</h2>
+        <p>This is your companion. Make it feel like yours.</p>
+        <div class="form-group">
+          <label for="orb-name">Name your ORB:</label>
+          <input type="text" id="orb-name" placeholder="ORB" value="ORB">
+        </div>
+        <div class="form-group">
+          <label>Voice:</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="gender" value="female" checked>
+              Female
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="gender" value="male">
+              Male
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Appearance:</label>
+          <div class="sizes">
+            <div class="size selected" data-size="100">Small</div>
+            <div class="size" data-size="125">Medium</div>
+            <div class="size" data-size="150">Large</div>
+          </div>
+        </div>
+        <div class="button-group">
+          <button class="btn-skip" onclick="skipToConsent()">Skip Personalization</button>
+          <div class="main-buttons">
+            <button class="btn-secondary" onclick="prev()">Back</button>
+            <button class="btn-primary" onclick="save1()">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: User Identity -->
+      <div class="step" data-step="2">
+        <div class="icon">👤</div>
+        <h2>About You</h2>
+        <p>Help us personalize your experience.</p>
+        <div class="form-group">
+          <label for="user-name">Your Name:</label>
+          <input type="text" id="user-name" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+          <label for="user-email">Email:</label>
+          <input type="email" id="user-email" placeholder="your.email@example.com">
+        </div>
+        <div class="form-group">
+          <label for="user-phone">Phone (optional):</label>
+          <input type="tel" id="user-phone" placeholder="+1 (555) 123-4567">
+        </div>
+        <div class="form-group">
+          <label for="user-address">Address (optional):</label>
+          <textarea id="user-address" placeholder="City, State, Country"></textarea>
+        </div>
+        <div class="button-group">
+          <button class="btn-skip" onclick="skipPersonal()">Skip for Now</button>
+          <div class="main-buttons">
+            <button class="btn-secondary" onclick="prev()">Back</button>
+            <button class="btn-primary" onclick="save2()">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Voice & Appearance -->
+      <div class="step" data-step="3">
+        <div class="icon">🎨</div>
+        <h2>Voice & Appearance</h2>
+        <p>Customize how ORB looks and sounds.</p>
+        <div class="form-group">
+          <label for="orb-name-2">ORB's Name:</label>
+          <input type="text" id="orb-name-2" placeholder="orb" value="orb">
+        </div>
+        <div class="form-group">
+          <label for="orb-voice">Voice:</label>
+          <select id="orb-voice">
+            <option value="default">Default</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="orb-color">Color Theme:</label>
+          <div class="colors">
+            <div class="color selected" data-color="#4a90e2" onclick="selectColor(this)" style="background:#4a90e2"></div>
+            <div class="color" data-color="#2ecc71" onclick="selectColor(this)" style="background:#2ecc71"></div>
+            <div class="color" data-color="#e74c3c" onclick="selectColor(this)" style="background:#e74c3c"></div>
+            <div class="color" data-color="#f39c12" onclick="selectColor(this)" style="background:#f39c12"></div>
+            <div class="color" data-color="#9b59b6" onclick="selectColor(this)" style="background:#9b59b6"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="orb-size">Size:</label>
+          <div class="sizes">
+            <div class="size selected" data-size="small" onclick="selectSize(this)">Small</div>
+            <div class="size" data-size="medium" onclick="selectSize(this)">Medium</div>
+            <div class="size" data-size="large" onclick="selectSize(this)">Large</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Optional: Add a center image (e.g., your avatar or pattern)</label>
+          <input
+            type="file"
+            id="orb-image"
+            accept="image/*"
+            onchange="handleImageUpload(event)"
+          />
+          <div id="image-preview" style="margin-top:10px;"></div>
+        </div>
+        <div class="button-group">
+          <button class="btn-skip" onclick="skipAppearance()">Use Defaults</button>
+          <div class="main-buttons">
+            <button class="btn-secondary" onclick="prev()">Back</button>
+            <button class="btn-primary" onclick="saveAppearance()">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Consent -->
+      <div class="step" data-step="4">
+        <div class="icon">🔒</div>
+        <h2>Your data stays yours</h2>
+        <div class="vault-info">
+          <strong>Local Vault System:</strong><br>
+          All your data is encrypted and stored locally on your machine. We never transmit anything to external servers.
+          <br><br>
+          <code>~/.orb-vault/</code> - Your private, encrypted data vault
+        </div>
+        <div class="consent-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="c1">
+            <span class="checkmark"></span>
+            I agree to the <a href="#" onclick="showTerms()">Terms of Service</a>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="c2">
+            <span class="checkmark"></span>
+            I agree to the <a href="#" onclick="showPrivacy()">Privacy Policy</a>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="c3">
+            <span class="checkmark"></span>
+            I want to receive updates about new features (optional)
+          </label>
+        </div>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="prev()">Back</button>
+          <button class="btn-primary" onclick="finish()">Complete Setup</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Done -->
+      <div class="step" data-step="5">
+        <div class="icon">✅</div>
+        <h1>You're all set!</h1>
+        <div class="completion-message">
+          <strong>Welcome to your ORB companion!</strong><br><br>
+          Say "<span id="ww">orb</span>" to get started. Your ORB will learn from your interactions and become more helpful over time.
+        </div>
+        <button class="btn-primary" onclick="close()">Let's Go!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let step = 0;
+    let userData = {};
+    let temp = {};
+    let wakeWord = 'orb';
+
+    // State management
+    function setState(state) {
+      const orb = document.getElementById('orb');
+      orb.className = state;
+      document.getElementById('status').textContent = `Status: ${state}`;
+    }
+
+    // Navigation
+    function show(s) {
+      console.log('Showing step:', s);
+      document.querySelectorAll('.step').forEach(x => x.classList.remove('active'));
+      const targetStep = document.querySelector(`[data-step="${s}"]`);
+      if (targetStep) {
+        targetStep.classList.add('active');
+        const progress = (s / 5) * 100;
+        document.getElementById('progress').style.width = progress + '%';
+        document.querySelector('.progress-bar').setAttribute('aria-valuenow', progress);
+
+        // Update corner orb based on progress
+        const cornerOrb = document.getElementById('cornerOrb');
+        if (s === 5) {
+          cornerOrb.classList.add('complete');
+          // Celebration animation
+          cornerOrb.style.animation = 'celebration 0.6s ease-out';
+          setTimeout(() => {
+            cornerOrb.style.animation = 'cornerPulse 3s infinite';
+          }, 600);
+        } else {
+          cornerOrb.classList.remove('complete');
+        }
+      }
+    }
+
+    function next() { show(++step); }
+    function prev() { show(--step); }
+
+    // Form handlers
+    function save1() {
+      const n = document.getElementById('orb-name').value.trim();
+      if (!n) {
+        alert('Please give your ORB a name');
+        return;
+      }
+      temp.orbName = n;
+      temp.orbGender = document.querySelector('input[name="gender"]:checked').value;
+      temp.orbSize = document.querySelector('.size.selected').dataset.size;
+      localStorage.setItem('orbPartialSetup', JSON.stringify(temp));
+      next();
+    }
+
+    function save2() {
+      const n = document.getElementById('user-name').value.trim();
+      const e = document.getElementById('user-email').value.trim();
+      if (!n) {
+        alert('Please enter your name');
+        return;
+      }
+      if (!e.includes('@')) {
+        alert('Please enter a valid email address');
+        return;
+      }
+      temp.userName = n;
+      temp.userEmail = e;
+      temp.userPhone = document.getElementById('user-phone').value;
+      temp.userAddress = document.getElementById('user-address').value;
+      localStorage.setItem('orbPartialSetup', JSON.stringify(temp));
+      next();
+    }
+
+    function saveAppearance() {
+      const n = document.getElementById('orb-name-2').value.trim();
+      if (!n) {
+        alert('Please give your ORB a name');
+        return;
+      }
+      temp.orbName = n;
+      temp.orbVoice = document.getElementById('orb-voice').value;
+      temp.orbColor = document.querySelector('.color.selected').dataset.color;
+      temp.orbSize = document.querySelector('.size.selected').dataset.size;
+      temp.orbImage = temp.orbImage || null; // From handleImageUpload
+      localStorage.setItem('orbPartialSetup', JSON.stringify(temp));
+      next();
+    }
+
+    function skipToConsent() {
+      // Set defaults for ORB
+      temp.orbName = 'ORB';
+      temp.orbGender = 'female';
+      temp.orbSize = '100';
+      // Skip to step 4
+      step = 3;
+      next();
+    }
+
+    function skipPersonal() {
+      // Set minimal defaults for user
+      temp.userName = 'User';
+      temp.userEmail = 'user@example.com';
+      temp.userPhone = '';
+      temp.userAddress = '';
+      // Skip to step 3
+      step = 2;
+      next();
+    }
+
+    function skipAppearance() {
+      temp.orbName = 'ORB';
+      temp.orbVoice = 'default';
+      temp.orbColor = '#4a90e2';
+      temp.orbSize = 'medium';
+      temp.orbImage = null;
+      next();
+    }
+
+    function selectColor(el) {
+      document.querySelectorAll('.color').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function selectSize(el) {
+      document.querySelectorAll('.size').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          temp.orbImage = e.target.result; // base64
+          const preview = document.getElementById('image-preview');
+          preview.innerHTML = `<img src="${e.target.result}" style="max-width:100px;max-height:100px;border-radius:50%;border:2px solid #4a90e2;">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function finish() {
+      if (!document.getElementById('c1').checked || !document.getElementById('c2').checked) {
+        alert('Please agree to the Terms of Service and Privacy Policy to continue');
+        return;
+      }
+
+      // Record consent with timestamp
+      const consentTimestamp = new Date().toISOString();
+      temp.consentTimestamp = consentTimestamp;
+      temp.acceptedTerms = true;
+      temp.acceptedPrivacy = true;
+      temp.acceptedMarketing = document.getElementById('c3').checked;
+
+      userData = {...temp};
+      localStorage.setItem('orbUserData', JSON.stringify(userData));
+
+      // Log consent record
+      console.log('Consent recorded:', {
+        timestamp: consentTimestamp,
+        terms: true,
+        privacy: true,
+        marketing: temp.acceptedMarketing,
+        user: temp.userName,
+        ip: 'local' // Since it's local only
+      });
+
+      if (window.orbAPI) window.orbAPI.createUserVault(userData);
+      wakeWord = userData.orbName.toLowerCase();
+      document.getElementById('ww').textContent = `"${userData.orbName}"`;
+      applySettings();
+      next();
+    }
+
+    function close() {
+      // Add confetti effect
+      const modal = document.querySelector('.modal');
+      for (let i = 0; i < 5; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = (50 + (Math.random() - 0.5) * 200) + 'px';
+        confetti.style.top = '50%';
+        modal.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 1000);
+      }
+
+      // Smooth fade out
+      setTimeout(() => {
+        onboard.style.transition = 'opacity 0.5s ease-out';
+        onboard.style.opacity = '0';
+        setTimeout(() => {
+          onboard.style.display = 'none';
+          setState('listening');
+          speak(`Hello ${userData.userName}! I am ${userData.orbName}. Say "${userData.orbName}" to get my attention.`);
+        }, 500);
+      }, 300);
+    }
+
+    function applySettings() {
+      const c = userData.orbColor;
+      const s = userData.orbSize || '100';
+      const orb = document.getElementById('orb');
+      orb.style.background = `radial-gradient(circle at 30% 30%, ${c}, ${c}88)`;
+      orb.style.boxShadow = `0 0 20px ${c}99`;
+      orb.style.width = s + 'px';
+      orb.style.height = s + 'px';
+      // Store custom image for React components
+      if (userData.orbImage && window.orbAPI) {
+        window.orbAPI.setCustomImage(userData.orbImage);
+      }
+    }
+
+    // Utility functions
+    function showPrivacy() { alert('Privacy Policy: All data stays local on your machine. No cloud storage or external transmission.'); }
+    function showTerms() { alert('Terms of Service: This software is provided as-is. Use at your own risk. Data privacy guaranteed.'); }
+    function showManual() { alert('User Guide: Say the ORB name to activate. Click for queries. Right-click for menu.'); }
+
+    function speak(text) {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.05;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Check first run
+    console.log('Initializing SF-ORB...');
+    console.log('Clearing any corrupted data for debugging...');
+    localStorage.removeItem('orbUserData');
+    localStorage.removeItem('orbPartialSetup');
+
+    const savedData = localStorage.getItem('orbUserData');
+    console.log('Saved data exists:', !!savedData);
+    if (savedData) {
+      console.log('Loading saved user data');
+      userData = JSON.parse(savedData);
+      wakeWord = userData.orbName.toLowerCase();
+      applySettings();
+      onboard.style.display = 'none';
+      setState('listening');
+      console.log('Setup complete, orb should be visible');
+    } else {
+      console.log('No saved data, showing onboarding');
+      // Check for partial setup
+      const partialData = localStorage.getItem('orbPartialSetup');
+      if (partialData) {
+        console.log('Found partial setup data');
+        temp = JSON.parse(partialData);
+        // Resume from where they left off
+        if (temp.orbName && !temp.userName) step = 1;
+        if (temp.userName && !temp.orbColor) step = 2;
+        if (temp.orbColor && !temp.acceptedTerms) step = 3;
+        if (temp.acceptedTerms) step = 4;
+        show(step);
+      } else {
+        console.log('Fresh start, showing welcome');
+        show(0); // Explicitly show welcome step
+      }
+    }
+  </script>
+</body>
+</html>

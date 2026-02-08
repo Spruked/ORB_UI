@@ -1,0 +1,32 @@
+CALI+Swarm_extention
+├── cali_swarm
+│   ├── __init__.py
+│   ├── absorption
+│   │   ├── __init__.py
+│   │   └── ingestion.py
+│   ├── agents
+│   │   └── __init__.py
+│   ├── browser
+│   │   ├── __init__.py
+│   │   └── cali_browser.py
+│   ├── core
+│   │   ├── __init__.py
+│   │   └── swarm_cali.py
+│   ├── orb_bridge
+│   ├── orb_integration
+│   │   ├── __init__.py
+│   │   ├── cali_orb_bridge.py
+│   │   └── desktop_orb_connector.py
+│   ├── permissions
+│   │   ├── __init__.py
+│   │   └── permission_gate.py
+│   ├── skg
+│   │   ├── __init__.py
+│   │   └── skg_bridge.py
+│   ├── temp
+│   ├── vault_integration
+│   └── config
+│       └── config.py
+├── README.md
+├── example_cali_swarm_orb.py
+└── initialize.py

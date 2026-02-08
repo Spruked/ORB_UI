@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome to ORB-UI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .container { max-width: 600px; width: 90%; }
+    h1 { font-size: 2.5rem; margin-bottom: 0.5rem; text-align: center; }
+    .subtitle { color: #888; text-align: center; margin-bottom: 2rem; }
+    .step { display: none; }
+    .step.active { display: block; animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } }
+    
+    .form-group { margin-bottom: 1.5rem; }
+    label { display: block; margin-bottom: 0.5rem; color: #aaa; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #444;
+      border-radius: 8px;
+      background: #0f0f23;
+      color: #fff;
+      font-size: 1rem;
+    }
+    
+    .gender-options, .scheme-options, .core-options {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .option {
+      flex: 1;
+      min-width: 120px;
+      padding: 1rem;
+      border: 2px solid #444;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option:hover { border-color: #666; }
+    .option.selected {
+      border-color: #4a9eff;
+      background: rgba(74, 158, 255, 0.1);
+    }
+    
+    /* Color scheme previews */
+    .scheme-default { background: linear-gradient(135deg, #00d4aa, #7b2cbf); }
+    .scheme-ocean { background: linear-gradient(135deg, #0066cc, #00ccff); }
+    .scheme-forest { background: linear-gradient(135deg, #228b22, #8fbc8f); }
+    .scheme-sunset { background: linear-gradient(135deg, #ff6b35, #f7931e); }
+    .scheme-monochrome { background: linear-gradient(135deg, #333, #666); }
+    
+    .preview-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin: 0 auto 0.5rem;
+    }
+    
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+    button {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn-secondary { background: #444; color: #fff; }
+    .btn-primary { background: #4a9eff; color: #fff; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .progress {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #444;
+    }
+    .dot.active { background: #4a9eff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="progress">
+      <div class="dot active" data-step="1"></div>
+      <div class="dot" data-step="2"></div>
+      <div class="dot" data-step="3"></div>
+      <div class="dot" data-step="4"></div>
+    </div>
+    
+    <!-- Step 1: Name -->
+    <div class="step active" id="step-1">
+      <h1>What should I call you?</h1>
+      <p class="subtitle">This is how I'll address you</p>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="userName" placeholder="Alex" maxlength="20">
+      </div>
+      <div class="nav-buttons">
+        <div></div>
+        <button class="btn-primary" onclick="nextStep()">Continue</button>
+      </div>
+    </div>
+    
+    <!-- Step 2: Gender/Personality -->
+    <div class="step" id="step-2">
+      <h1>How should I present myself?</h1>
+      <p class="subtitle">This affects my voice and manner</p>
+      <div class="gender-options">
+        <div class="option" data-gender="neutral" onclick="selectGender(this)">
+          <div>⚪</div>
+          <div>Neutral</div>
+          <small>Professional, direct</small>
+        </div>
+        <div class="option" data-gender="feminine" onclick="selectGender(this)">
+          <div>🔴</div>
+          <div>Feminine</div>
+          <small>Warm, collaborative</small>
+        </div>
+        <div class="option" data-gender="masculine" onclick="selectGender(this)">
+          <div>🔵</div>
+          <div>Masculine</div>
+          <small>Assertive, focused</small>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevStep()">Back</button>
+        <button class="btn-primary" onclick="nextStep()" disabled id="btn-2">Continue</button>
+      </div>
+    </div>
+    
+    <!-- Step 3: Color Scheme -->
+    <div class="step" id="step-3">
+      <h1>Choose my presence</h1>
+      <p class="subtitle">Each scheme has architectural meaning</p>
+      <div class="scheme-options">
+        <div class="option selected" data-scheme="default" onclick="selectScheme(this)">
+          <div class="preview-box scheme-default"></div>
+          <div>Default</div>
+          <small>Balance & clarity</small>
+        </div>
+        <div class="option" data-scheme="ocean" onclick="selectScheme(this)">
+          <div class="preview-box scheme-ocean"></div>
+          <div>Ocean</div>
+          <small>Depth & focus</small>
+        </div>
+        <div class="option" data-scheme="forest" onclick="selectScheme(this)">
+          <div class="preview-box scheme-forest"></div>
+          <div>Forest</div>
+          <small>Growth & stability</small>
+        </div>
+        <div class="option" data-scheme="sunset" onclick="selectScheme(this)">
+          <div class="preview-box scheme-sunset"></div>
+          <div>Sunset</div>
+          <small>Energy & transition</small>
+        </div>
+        <div class="option" data-scheme="monochrome" onclick="selectScheme(this)">
+          <div class="preview-box scheme-monochrome"></div>
+          <div>Monochrome</div>
+          <small>Purity & precision</small>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevStep()">Back</button>
+        <button class="btn-primary" onclick="nextStep()">Continue</button>
+      </div>
+    </div>
+    
+    <!-- Step 4: Core Appearance -->
+    <div class="step" id="step-4">
+      <h1>What's at my center?</h1>
+      <p class="subtitle">The heart of my presence</p>
+      <div class="core-options">
+        <div class="option selected" data-core="pulse" onclick="selectCore(this)">
+          <div>◉</div>
+          <div>Pulse</div>
+          <small>Living light</small>
+        </div>
+        <div class="option" data-core="image" onclick="selectCore(this)">
+          <div>🖼️</div>
+          <div>Image</div>
+          <small>Your photo or art</small>
+        </div>
+        <div class="option" data-core="animation" onclick="selectCore(this)">
+          <div>✨</div>
+          <div>Animation</div>
+          <small>Moving presence</small>
+        </div>
+      </div>
+      <div id="core-upload" style="display: none; margin-top: 1rem;">
+        <input type="file" id="coreFile" accept="image/*,video/*" onchange="handleCoreFile(this)">
+        <p class="subtitle" style="margin-top: 0.5rem;">Max 5MB. Supported: JPG, PNG, GIF, MP4</p>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevStep()">Back</button>
+        <button class="btn-primary" onclick="completeOnboarding()">Launch ORB</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    let currentStep = 1;
+    const config = {
+      userName: '',
+      gender: 'neutral',
+      colorScheme: 'default',
+      coreType: 'pulse',
+      coreFile: null
+    };
+    
+    function updateProgress() {
+      document.querySelectorAll('.dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i < currentStep);
+      });
+    }
+    
+    function showStep(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById(`step-${n}`).classList.add('active');
+      updateProgress();
+    }
+    
+    function nextStep() {
+      if (currentStep === 1) {
+        config.userName = document.getElementById('userName').value.trim();
+        if (!config.userName) return;
+      }
+      currentStep++;
+      showStep(currentStep);
+    }
+    
+    function prevStep() {
+      currentStep--;
+      showStep(currentStep);
+    }
+    
+    function selectGender(el) {
+      document.querySelectorAll('.gender-options .option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      config.gender = el.dataset.gender;
+      document.getElementById('btn-2').disabled = false;
+    }
+    
+    function selectScheme(el) {
+      document.querySelectorAll('.scheme-options .option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      config.colorScheme = el.dataset.scheme;
+    }
+    
+    function selectCore(el) {
+      document.querySelectorAll('.core-options .option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      config.coreType = el.dataset.core;
+      document.getElementById('core-upload').style.display = 
+        config.coreType === 'pulse' ? 'none' : 'block';
+    }
+    
+    function handleCoreFile(input) {
+      const file = input.files[0];
+      if (file && file.size < 5 * 1024 * 1024) {
+        // In a real app we'd copy this to the config dir, but for now we'll just use the path
+        config.coreFile = file.path;
+      }
+    }
+    
+    function completeOnboarding() {
+      window.orbAPI.completeOnboarding(config);
+    }
+  </script>
+</body>
+</html>

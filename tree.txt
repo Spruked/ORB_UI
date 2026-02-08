@@ -1,0 +1,201 @@
+├── gen_tree.ps1
+├── gen_tree.py
+├── tree.txt
+├── .github/
+│   ├── copilot-instructions.md
+│   ├── agents/
+├── browser/
+│   ├── index.html
+│   ├── orb.css
+│   ├── orb.js
+├── electron/
+│   ├── README.md
+│   ├── launch.sh
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── requirements.txt
+│   ├── test_skg_manager.py
+│   ├── tmp_echo.py
+│   ├── ws-stub.js
+│   ├── main/
+│   │   ├── cali_voice.pt
+│   │   ├── main.js
+│   │   ├── orb-bridge.js
+│   │   ├── preload.js
+│   ├── src/
+│   │   ├── bayesian_engine.py
+│   │   ├── cali-launcher.js
+│   │   ├── floating_assistant_orb.py
+│   │   ├── index.html
+│   │   ├── main.js
+│   │   ├── main.jsx
+│   │   ├── orb-config.json
+│   │   ├── orb_controller.py
+│   │   ├── orb_sentinel_shell.py
+│   │   ├── orb_skg_manager.py
+│   │   ├── preload.js
+│   │   ├── simple-orb.js
+│   │   ├── test_bridge.py
+│   │   ├── test_full_pipeline.py
+│   │   ├── test_pipeline.py
+│   │   ├── tmp_delete_test.txt
+│   │   ├── ucm_server.py
+│   │   ├── components/
+│   │   │   ├── FloatingOrb.css
+│   │   │   ├── FloatingOrb.jsx
+│   │   │   ├── LivingOrb.css
+│   │   │   ├── LivingOrb.jsx
+│   │   │   ├── core_4_minds/
+│   │   │   │   ├── tribunal.py
+│   │   │   │   ├── bspinoza/
+│   │   │   │   │   ├── spinoza_monism_skg.json
+│   │   │   │   ├── hhume/
+│   │   │   │   │   ├── hume_skepticism_skg.json
+│   │   │   │   ├── hlocke/
+│   │   │   │   │   ├── locke_empiricism_skg.json
+│   │   │   │   ├── ikant/
+│   │   │   │   │   ├── kant_critical_skg.json
+│   │   ├── hlsf_geometry/
+│   │   │   ├── engine.py
+│   │   │   ├── block_matrices/
+│   │   │   ├── recursive_field/
+│   │   ├── interface/
+│   │   │   ├── gravity_field_2d.py
+│   │   │   ├── orb_window.py
+│   │   ├── logic_seeds/
+│   │   │   ├── validation_pipeline.py
+│   │   │   ├── deductive_SKG/
+│   │   │   │   ├── worker.json
+│   │   │   │   ├── job/
+│   │   │   │   │   ├── execute.py
+│   │   │   │   ├── jobs/
+│   │   │   │   │   ├── execute.py
+│   │   │   │   ├── logic/
+│   │   │   │   │   ├── cognitive_state.py
+│   │   │   │   │   ├── deductive_logic.py
+│   │   │   │   ├── vault/
+│   │   │   │   │   ├── trace/
+│   │   │   ├── deductive_validator/
+│   │   │   │   ├── worker.json
+│   │   │   │   ├── job/
+│   │   │   │   │   ├── validate.py
+│   │   │   │   ├── logic/
+│   │   │   │   │   ├── deductive_validation.py
+│   │   │   │   │   ├── validation_state.py
+│   │   │   │   ├── vault/
+│   │   │   │   │   ├── observation_log.jsonl
+│   │   │   ├── inductive/
+│   │   │   │   ├── cursor_habit.json
+│   │   │   │   ├── moral_habit.json
+│   │   │   ├── inductive_skg/
+│   │   │   │   ├── logic/
+│   │   │   │   │   ├── cognitive_stat.py
+│   │   │   │   │   ├── cognitive_state.py
+│   │   │   │   │   ├── inductive_logic.py
+│   │   │   ├── inductive_validator/
+│   │   │   │   ├── worker.json
+│   │   │   │   ├── logic/
+│   │   │   │   │   ├── inductive_validation.py
+│   │   │   │   │   ├── validation_state.py
+│   │   │   ├── intuitive/
+│   │   │   │   ├── pattern_recognition.json
+│   │   │   ├── intuitive_skg/
+│   │   │   │   ├── logic/
+│   │   │   │   │   ├── cognitive_state.py
+│   │   │   │   │   ├── intuitive_logic.py
+│   │   │   ├── intuitive_validator/
+│   │   │   │   ├── worker.json
+│   │   │   │   ├── logic/
+│   │   │   │   │   ├── intuitive_validation.py
+│   │   │   │   │   ├── validation_state.py
+│   │   ├── ui/
+│   │   │   ├── index.html
+│   │   │   ├── renderer.js
+│   │   ├── vault_system/
+│   │   │   ├── apriori_core.json
+│   │   │   ├── manager.py
+├── Epistemic_Gravity_Field/
+│   ├── .gitignore
+│   ├── LICENSE
+│   ├── README.md
+│   ├── distribution_shift_test.py
+│   ├── perturb_test.py
+│   ├── space_field.py
+│   ├── stress_test.py
+│   ├── visualize.py
+├── SF-ORB/
+│   ├── README.md
+│   ├── bayesian_engine.py
+│   ├── orb_controller.py
+│   ├── requirements.txt
+│   ├── core_4_minds/
+│   │   ├── tribunal.py
+│   │   ├── bspinoza/
+│   │   │   ├── spinoza_monism_skg.json
+│   │   ├── hhume/
+│   │   │   ├── hume_skepticism_skg.json
+│   │   ├── hlocke/
+│   │   │   ├── locke_empiricism_skg.json
+│   │   ├── ikant/
+│   │   │   ├── kant_critical_skg.json
+│   ├── hlsf_geometry/
+│   │   ├── engine.py
+│   │   ├── block_matrices/
+│   │   ├── recursive_field/
+│   ├── interface/
+│   │   ├── orb_window.py
+│   ├── logic_seeds/
+│   │   ├── validation_pipeline.py
+│   │   ├── deductive_SKG/
+│   │   │   ├── worker.json
+│   │   │   ├── job/
+│   │   │   │   ├── execute.py
+│   │   │   ├── jobs/
+│   │   │   │   ├── execute.py
+│   │   │   ├── logic/
+│   │   │   │   ├── cognitive_state.py
+│   │   │   │   ├── deductive_logic.py
+│   │   │   ├── vault/
+│   │   │   │   ├── trace/
+│   │   ├── deductive_validator/
+│   │   │   ├── worker.json
+│   │   │   ├── job/
+│   │   │   │   ├── validate.py
+│   │   │   ├── logic/
+│   │   │   │   ├── deductive_validation.py
+│   │   │   │   ├── validation_state.py
+│   │   │   ├── vault/
+│   │   │   │   ├── observation_log.jsonl
+│   │   ├── inductive/
+│   │   │   ├── cursor_habit.json
+│   │   │   ├── moral_habit.json
+│   │   ├── inductive_skg/
+│   │   │   ├── logic/
+│   │   │   │   ├── cognitive_stat.py
+│   │   │   │   ├── cognitive_state.py
+│   │   │   │   ├── inductive_logic.py
+│   │   ├── inductive_validator/
+│   │   │   ├── worker.json
+│   │   │   ├── logic/
+│   │   │   │   ├── inductive_validation.py
+│   │   │   │   ├── validation_state.py
+│   │   ├── intuitive/
+│   │   │   ├── pattern_recognition.json
+│   │   ├── intuitive_skg/
+│   │   │   ├── logic/
+│   │   │   │   ├── cognitive_state.py
+│   │   │   │   ├── intuitive_logic.py
+│   │   ├── intuitive_validator/
+│   │   │   ├── worker.json
+│   │   │   ├── logic/
+│   │   │   │   ├── intuitive_validation.py
+│   │   │   │   ├── validation_state.py
+│   ├── tests/
+│   │   ├── change_log.md
+│   │   ├── test_cognitive_suite.py
+│   │   ├── test_plan.md
+│   │   ├── test_runner.py
+│   │   ├── test_short_diagnostic.py
+│   ├── vault_system/
+│   │   ├── apriori_core.json
+│   │   ├── manager.py
