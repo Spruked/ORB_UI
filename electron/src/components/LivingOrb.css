@@ -1,6 +1,20 @@
 /* LivingOrb.css */
-.orb-container {
+.orb-wrapper {
   position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.orb-wrapper.burst-mode {
+  pointer-events: auto;
+}
+
+.orb-container {
+  position: absolute;
   width: 120px;
   height: 120px;
   pointer-events: auto; /* Enable interaction */

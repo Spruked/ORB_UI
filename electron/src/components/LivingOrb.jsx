@@ -15,6 +15,7 @@ const EQUATIONS = [
 ];
 
 const LivingOrb = ({ state = 'idle' }) => {
+  console.log('LivingOrb component mounted');
   const [cursorPos, setCursorPos] = useState({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
   const [symbols, setSymbols] = useState([]);
   const [equations, setEquations] = useState([]);
@@ -24,12 +25,14 @@ const LivingOrb = ({ state = 'idle' }) => {
 
   // Mouse tracking
   useEffect(() => {
+    console.log('Setting up mouse tracking');
     const handleMouseMove = (e) => {
+      console.log('Mouse moved to:', e.screenX, e.screenY, 'client:', e.clientX, e.clientY);
       setCursorPos({ x: e.clientX, y: e.clientY });
     };
 
-    document.addEventListener('mousemove', handleMouseMove);
-    return () => document.removeEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
   // Handle ORB close with particle burst
@@ -109,6 +112,8 @@ const LivingOrb = ({ state = 'idle' }) => {
 
     return () => clearInterval(interval);
   }, [state]);
+
+  console.log('Rendering orb at position:', cursorPos);
 
   return (
     <div className={`orb-wrapper ${isClosing ? 'burst-mode' : ''}`}>
